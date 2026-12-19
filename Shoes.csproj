@@ -1,0 +1,24 @@
+﻿<Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{B3706671-3608-422E-B27A-3DA1AF9907D1}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Shoes</AssemblyName>
+    <RootNamespace>Practice</RootNamespace>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <LangVersion>latest</LangVersion>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ApplicationIcon>images\Icon.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.IO.Compression"/><Reference Include="System"/><Reference Include="System.Core"/><Reference Include="System.Data"/><Reference Include="System.Xaml"/><Reference Include="System.Xml"/><Reference Include="WindowsBase"/><Reference Include="PresentationCore"/><Reference Include="PresentationFramework"/>
+    <ProjectReference Include="Core\ShoeRules.csproj"><Project>{2C540608-8FE9-496E-B48A-673BC9178559}</Project><Name>ShoeRules</Name></ProjectReference>
+    <Compile Include="*.cs"/>
+    <Content Include="Styles.xaml;images\*.*;db\schema.sql;shop.txt;demo.txt;Screens.template.docx"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets"/>
+</Project>

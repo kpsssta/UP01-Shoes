@@ -1,0 +1,22 @@
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shoes", "Shoes.csproj", "{B3706671-3608-422E-B27A-3DA1AF9907D1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShoeRules", "Core\ShoeRules.csproj", "{2C540608-8FE9-496E-B48A-673BC9178559}"
+EndProject
+Global
+    GlobalSection(SolutionConfigurationPlatforms) = preSolution
+        Debug|Any CPU = Debug|Any CPU
+        Release|Any CPU = Release|Any CPU
+    EndGlobalSection
+    GlobalSection(ProjectConfigurationPlatforms) = postSolution
+        {B3706671-3608-422E-B27A-3DA1AF9907D1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {B3706671-3608-422E-B27A-3DA1AF9907D1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {B3706671-3608-422E-B27A-3DA1AF9907D1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {B3706671-3608-422E-B27A-3DA1AF9907D1}.Release|Any CPU.Build.0 = Release|Any CPU
+        {2C540608-8FE9-496E-B48A-673BC9178559}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {2C540608-8FE9-496E-B48A-673BC9178559}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {2C540608-8FE9-496E-B48A-673BC9178559}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {2C540608-8FE9-496E-B48A-673BC9178559}.Release|Any CPU.Build.0 = Release|Any CPU
+    EndGlobalSection
+EndGlobal
