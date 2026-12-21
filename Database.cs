@@ -18,9 +18,18 @@ namespace Practice
         public string Person { get; private set; } = "Гость";
         public bool Admin => Role == "Администратор";
         public bool Staff => Admin || Role == "Менеджер";
-        public string Server = @"Data Source=(localdb)\MSSQLLocalDB;Integrated Security=True;Connect Timeout=120;Initial Catalog=";
+        public readonly string Server;
         public Database(string root, string name)
         {
+            var source = Environment.GetEnvironmentVariable("SHOES_SERVER");
+            var connection = new SqlConnectionStringBuilder
+            {
+                DataSource = string.IsNullOrWhiteSpace(source)
+                    ? @"(localdb)\MSSQLLocalDB" : source,
+                IntegratedSecurity = true,
+                ConnectTimeout = 120
+            };
+            Server = connection.ConnectionString + ";Initial Catalog=";
             Name = name;
             Root = root;
             if (!Regex.IsMatch(name, "^UP01[A-Za-z0-9]+$")) throw new Exception("Проверьте имя БД.");
@@ -97,11 +106,26 @@ namespace Practice
         public DataRow[] Orders()
         {
             if (!Staff) throw new UnauthorizedAccessException();
-            return Read(@"SELECT o.*,u.FullName,p.Name Address,s.Name State,
+            var orders = Read(@"SELECT o.*,u.FullName,p.Name Address,s.Name State,
                 (SELECT STRING_AGG(CONCAT(t.Sku, N' × ', i.Quantity), N', ') WITHIN GROUP (ORDER BY t.Id)
                  FROM Items i JOIN Products t ON t.Id=i.ProductId WHERE i.OrderId=o.Id) Parts
                 FROM Orders o JOIN Users u ON u.Id=o.UserId JOIN Points p ON p.Id=o.PointId
-                JOIN Statuses s ON s.Id=o.StatusId ORDER BY o.Id").Rows.Cast<DataRow>().ToArray();
+                JOIN Statuses s ON s.Id=o.StatusId ORDER BY o.Id");
+            orders.Columns.Add("Purchase", typeof(string));
+            var details = Read(@"SELECT i.OrderId, i.Quantity, p.CategoryId,
+                p.SupplierId, p.Price, p.Discount
+                FROM Items i JOIN Products p ON p.Id=i.ProductId");
+            var groups = details.Rows.Cast<DataRow>().ToLookup(r => (int)r["OrderId"]);
+            foreach (DataRow order in orders.Rows)
+            {
+                var amounts = groups[(int)order["Id"]].Select(r =>
+                    WSUniversalLib.Calculation.GetQuantityForOrder(
+                        (int)r["CategoryId"], (int)r["SupplierId"], (int)r["Quantity"],
+                        Convert.ToSingle(r["Price"]), (int)r["Discount"])).ToArray();
+                order["Purchase"] = amounts.Length == 0 || amounts.Any(x => x < 0)
+                    ? "нет расчёта" : amounts.Sum(x => (long)x).ToString("N0");
+            }
+            return orders.Rows.Cast<DataRow>().ToArray();
         }
         private void RequireAdmin()
         {

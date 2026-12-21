@@ -17,6 +17,7 @@
   <ItemGroup>
     <Reference Include="System.IO.Compression"/><Reference Include="System"/><Reference Include="System.Core"/><Reference Include="System.Data"/><Reference Include="System.Xaml"/><Reference Include="System.Xml"/><Reference Include="WindowsBase"/><Reference Include="PresentationCore"/><Reference Include="PresentationFramework"/>
     <ProjectReference Include="Core\ShoeRules.csproj"><Project>{2C540608-8FE9-496E-B48A-673BC9178559}</Project><Name>ShoeRules</Name></ProjectReference>
+    <ProjectReference Include="WSUniversalLib\WSUniversalLib.csproj"><Project>{89D04B87-DA76-469F-B8D1-8C495D64BA21}</Project><Name>WSUniversalLib</Name></ProjectReference>
     <Compile Include="*.cs"/>
     <Content Include="Styles.xaml;images\*.*;db\schema.sql;shop.txt;demo.txt;Screens.template.docx"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
   </ItemGroup>

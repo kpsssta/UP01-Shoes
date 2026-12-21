@@ -245,6 +245,7 @@ namespace Practice
                 Label(info,r["FullName"]+"    •    Код выдачи "+r["Code"]);
                 Label(info,"Пункт выдачи   "+r["Address"]);
                 Label(info,"Оформлен   "+((DateTime)r["Placed"]).ToShortDateString());
+                Label(info,"Закупка   "+r["Purchase"],16,true);
                 Label(right,r["State"].ToString(),17,true);
                 Label(right,"Выдача");
                 Label(right,((DateTime)r["Delivery"]).ToShortDateString(),17,true);

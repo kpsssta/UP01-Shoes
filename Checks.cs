@@ -86,11 +86,16 @@ namespace Practice
                 try {db.Delete(false,-1);} catch(UnauthorizedAccessException){denied=true;}
                 Check(db.Orders().Length==10&&denied,"Менеджер. 10 заказов, запись запрещена");
                 Enter(0);
+                app.sort.SelectedIndex=1;
                 Shot(3);
                 Shot(4,app.Editor(false));
                 Shot(10,app.Editor(false,first));
                 app.OrderPage();
                 Shot(5);
+                Check(WSUniversalLib.Calculation.GetQuantityForOrder(3,1,15,200,10)==5552,
+                    "Расчёт объёма закупки");
+                Check(db.Orders().All(r=>r["Purchase"].ToString()!="нет расчёта"),
+                    "Закупка по всем заказам");
                 Shot(6,app.Editor(true));
                 Shot(11,app.Editor(true,db.Orders()[0]));
                 Check(db.Admin && (int)db.Read("SELECT COUNT(*) FROM Items").Rows[0][0]==20,"20 позиций заказов");
@@ -126,7 +131,7 @@ namespace Practice
                 }
                 Check(true,"DONE");
             }
-            catch(Exception e){File.AppendAllText(log,e.ToString());}
+            catch(Exception e){File.AppendAllText(log,e.ToString()); Environment.ExitCode=1;}
         }
     }
 }

@@ -5,3 +5,8 @@ obj/
 *.suo
 *.mdf
 *.ldf
+
+*.sqlite*
+__pycache__/
+*.exe
+*.obj
