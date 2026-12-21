@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Магазин обуви</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#14251e;background:#f4f6f4;font:18px 'Times New Roman',serif}
+main{max-width:1070px;margin:auto;padding:0 20px 24px}header,.row,article,nav{display:flex;align-items:center;gap:14px}
+header{background:#7fff00;padding:12px max(24px,calc(50% - 515px))}header img{background:white;border-radius:8px;width:62px;height:56px;object-fit:contain}
+h1,h2,p{margin:0}h1{font-size:26px}h2{font-size:22px}p{line-height:1.45}small{font-size:15px}.grow{flex:1}
+button,input,select{font:inherit;color:inherit;padding:9px 13px;background:white;border:1px solid #bec9c3;border-radius:6px;max-width:100%;min-width:0}
+button{cursor:pointer;font-weight:bold}button:hover{border-color:#174f37}.action{background:#00fa9a;border-color:#00db87}.red,del{color:#ac252d}
+nav{margin:22px 0 16px}.row{margin-bottom:14px}
+article,form{padding:18px;background:white;border:1px solid #d5deda;border-radius:10px;margin-bottom:12px}
+article img{width:136px;height:119px;object-fit:contain;background:white;border-radius:6px}
+aside{background:white;color:black;text-align:right;padding:10px;min-width:154px;border-radius:6px}
+aside b{display:block;font-size:23px;margin-top:8px}article h2{margin:4px 0}article[onclick]{cursor:pointer}
+dialog{padding:0;border:none;border-radius:12px;background:white;width:min(760px,96vw);color:inherit}dialog::backdrop{background:#0b211f77}
+dialog form{margin:0;border:none;padding:26px}label{display:grid;gap:5px;font-weight:bold;font-size:16px;margin-bottom:12px}label>*{font-weight:normal;font-size:17px;width:100%}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+#auth{width:min(420px,95%);margin:7vh auto;padding:34px}#auth button{width:100%;margin-top:12px}
+#auth h1,dialog h1{margin-bottom:22px}#msg{color:#a1291b}dialog footer{display:flex;gap:12px;margin-top:14px;justify-content:end}
+@media(max-width:680px){header,article,nav,.row{flex-wrap:wrap}.grid{grid-template-columns:1fr}aside{text-align:left}article img{width:98px}}
+</style>
+<header id="topbar"></header><main id="body"></main><dialog id="modal"></dialog>
+<script>
+const $=s=>document.getElementById(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+let me,data,kind,staff,admin
+async function api(url,obj={}){
+ let r=await fetch('/'+url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)})
+ let a=await r.json();if(!r.ok)throw Error(a.error);return a
+}
+function bar(){
+ $('topbar').innerHTML='<img src="/images/Icon.png"><h1 class="grow">Магазин обуви</h1>'+(me?
+ '<div style="text-align:right">'+esc(me.name)+'<br><small>'+['Гостевой доступ','Администратор','Менеджер','Клиент'][me.role]+'</small></div><button onclick="logout()">Выйти</button>':'')
+}
+async function logout(){await api('logout');me=null;start()}
+function start(){
+ bar();$('body').innerHTML='<form id="auth"><h1>Вход в систему</h1><label>Логин<input name="login" required></label><label>Пароль<input name="password" type="password" required></label><div id="msg"></div><button class="action">Войти</button><button type="button" onclick="enter({guest:true})">Продолжить как гость</button></form>'
+ $('auth').onsubmit=e=>{e.preventDefault();enter(Object.fromEntries(new FormData(e.target)))}
+}
+async function enter(obj){try{me=await api('login',obj);staff=[1,2].includes(me.role);admin=me.role===1;bar();await page('products')}catch(e){$('msg').textContent=e.message}}
+function opts(arr,id){return arr.map(r=>'<option value="'+r.Id+'" '+(r.Id==id?'selected':'')+'>'+esc(r.Name)+'</option>').join('')}
+async function page(k,keep=false){
+ let state=keep?['q','sup','sort'].map(id=>$(id)?.value):null
+ data=await api(k);kind=k;let p=k==='products'
+ $('body').innerHTML='<nav><h1>'+(p?'Каталог обуви':'Заказы')+'</h1><span class="grow" id="count"></span>'+
+ (staff?'<button id="switch">'+(p?'Заказы':'Назад в каталог')+'</button>':'')+(admin?'<button class="action" onclick="edit()">Добавить '+(p?'товар':'заказ')+'</button>':'')+'</nav>'+
+ (p&&staff?'<div class="row"><input class="grow" id="q" placeholder="Поиск по названию, артикулу и описанию" oninput="show()"><select id="sup" onchange="show()"><option value="">Все поставщики</option>'+opts(data.Suppliers)+'</select><select id="sort" onchange="show()"><option value="">Сортировка</option><option value="1">Остаток ↑</option><option value="-1">Остаток ↓</option></select></div>':'')+'<section id="list"></section>'
+ if(staff)$('switch').onclick=()=>page(p?'orders':'products')
+ if(state&&$('q'))['q','sup','sort'].forEach((id,i)=>$(id).value=state[i])
+ show()
+}
+const money=x=>Number(x).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₽'
+const date=x=>x.split('-').reverse().join('.')
+function show(){
+ let list=data.list.slice()
+ if($('q')){
+  let words=$('q').value.toLowerCase().trim().split(/\s+/)
+  list=list.filter(r=>(!$('sup').value||r.SupplierId==$('sup').value)&&words.every(w=>Object.values(r).join(' ').toLowerCase().includes(w)))
+  if($('sort').value)list.sort((a,b)=>(a.Stock-b.Stock)*Number($('sort').value))
+ }
+ $('count').textContent='·  '+list.length
+ $('list').innerHTML=list.map(r=>{
+ let a='<article '+(admin?'onclick="edit('+r.Id+')" title="Редактировать"':'')
+ if(kind==='orders')return a+'><div class="grow"><h2>Заказ № '+r.Id+' · '+esc(r.parts)+'</h2><p>'+esc(r.FullName)+' · Код '+r.Code+'</p><p>'+esc(r.Address)+'</p><p>Оформлен '+date(r.Placed)+' · Закупка <b>'+r.total.toLocaleString('ru')+'</b></p></div><aside><b>'+esc(r.State)+'</b><p>Выдача '+date(r.Delivery)+'</p></aside></article>'
+ return a+' style="background:'+(!r.Stock?'#add8e6':r.Discount>15?'#2e8b57;color:white':'white')+'"><img src="/images/'+esc(r.Photo||'picture.png')+'"><div class="grow"><small>'+esc(r.Category)+' · '+esc(r.Sku)+'</small><h2>'+esc(r.Name)+'</h2><p>'+esc(r.Description)+'</p><p>Производитель '+esc(r.Maker)+' · Поставщик '+esc(r.Supplier)+'</p><p><b>На складе '+r.Stock+' '+esc(r.Unit)+'</b> · По размерам '+esc(r.sizes)+'</p></div><aside>Скидка '+r.Discount+' %<br>'+(r.Discount?'<del>'+money(r.Price)+'</del>':'')+'<b>'+money(r.Price*(100-r.Discount)/100)+'</b></aside></article>'
+ }).join('')||'Нет совпадений'
+}
+function addLine(id=0,n=1){
+ $('lines').insertAdjacentHTML('beforeend','<div class="row"><select class="grow" required><option value="">Выберите артикул</option>'+opts(data.Products,id)+'</select><input style="width:92px" type="number" min="1" value="'+n+'" required><button type="button" onclick="this.parentNode.remove()">Убрать</button></div>')
+}
+function edit(id=0){
+ let r=data.list.find(x=>x.Id===id)||{},p=kind==='products'
+ let f=(k,label,v='',type='text')=>'<label>'+label+'<input required name="'+k+'" type="'+type+'" value="'+esc(r[k]??v)+'"></label>'
+ let select=(k,label,t)=>'<label>'+label+'<select name="'+k+'">'+opts(data[t],r[k])+'</select></label>'
+ let now=new Date().toISOString().slice(0,10)
+ $('modal').innerHTML='<form id="editor"><h1>'+(id?'Редактирование':'Добавление')+(p?' товара':' заказа')+(id?' № '+id:'')+'</h1><div class="grid">'+
+ (p?f('Sku','Артикул')+f('Name','Наименование')+select('CategoryId','Категория','Categories')+select('MakerId','Производитель','Makers')+select('SupplierId','Поставщик','Suppliers')+f('Unit','Единица измерения','шт.')+f('Price','Цена, ₽','0')+f('Discount','Скидка, %','0','number')+f('SizeRange','Размерный ряд','36-41')+f('sizes','Размер и остаток','37:0')+'</div>'+f('Description','Описание')+'<div class="row"><img id="preview" width="100" height="75" style="object-fit:contain" src="/images/'+esc(r.Photo||'picture.png')+'"><label>Фото из каталога<select name="Photo" onchange="document.getElementById(\'preview\').src=\'/images/\'+(this.value||\'picture.png\')"><option value="">Без фотографии</option>'+opts(data.photos.map(x=>({Id:x,Name:x})),r.Photo)+'</select></label></div>':
+ select('UserId','Покупатель','Users')+select('PointId','Пункт выдачи','Points')+select('StatusId','Статус заказа','Statuses')+f('Code','Код выдачи','','number')+f('Placed','Дата заказа',now,'date')+f('Delivery','Дата выдачи',now,'date')+'</div><h2 style="margin:12px 0">Состав заказа</h2><div id="lines"></div><button type="button" onclick="addLine()">Ещё товар</button>')+
+ '<div id="msg"></div><footer>'+(id?'<button id="del" type="button" class="red">Удалить</button>':'')+'<button type="button" onclick="document.getElementById(\'modal\').close()">Отмена</button><button class="action">Сохранить</button></footer></form>'
+ if(!p)(r.items||[[0,1]]).forEach(x=>addLine(...x))
+ async function save(del){
+ let obj={...Object.fromEntries(new FormData($('editor'))),Id:id,kind,delete:del}
+ if(!p)obj.items=[...$('lines').children].map(el=>[el.children[0].value,el.children[1].value])
+ try{await api('save',obj);$('modal').close();await page(kind,true)}catch(e){$('msg').textContent=e.message.includes('UNIQUE')?'Артикул уже существует':e.message}
+ }
+ $('editor').onsubmit=e=>{e.preventDefault();save(false)}
+ if(id)$('del').onclick=()=>{if(confirm('Удалить запись?'))save(true)}
+ $('modal').showModal()
+}
+start()
+</script></html>
