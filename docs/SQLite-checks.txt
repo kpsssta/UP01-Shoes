@@ -1,0 +1,4 @@
+OK: 4 roles, wrong password, guest/client denial
+OK: 30 products, 252 pairs, 10 orders, 20 lines
+OK: insert, update, rollback, protected delete, cleanup
+OK: 25 reference calculations (Python)

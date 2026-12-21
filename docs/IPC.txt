@@ -1,0 +1,3 @@
+Parent wrote: Privet ot Parent
+Child received: Privet ot Parent
+Parent received: Privet ot Child
